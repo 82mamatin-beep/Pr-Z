@@ -1,0 +1,27 @@
+name: Prepare Pr-Z Project
+
+on:
+  workflow_dispatch:
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip -o PrZ_Mobile_Starter.zip -d extracted
+
+      - name: Verify project
+        run: |
+          test -f extracted/PrZ_Mobile_Starter/project.godot
+          echo "Godot project found successfully!"
+
+      - name: Upload project files
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrZ-Mobile-Project
+          path: extracted/PrZ_Mobile_Starter/
