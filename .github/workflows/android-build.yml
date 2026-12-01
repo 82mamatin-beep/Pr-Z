@@ -8,18 +8,19 @@ permissions:
 
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
-            - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools'
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-      - name: Extract game project
+      - name: Check and Extract Game Project
         run: |
           unzip -o PrZ_Mobile_Starter.zip -d extracted
           test -f extracted/PrZ_Mobile_Starter/project.godot
+          test -f extracted/PrZ_Mobile_Starter/export_presets.cfg
+          echo "Godot project found successfully."
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -29,14 +30,22 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
-      - name: Install Android packages
+      - name: Install Android Build Packages
         run: |
-          sdkmanager "platform-tools" \
+          sdkmanager --install \
+            "platform-tools" \
             "build-tools;34.0.0" \
             "platforms;android-34" \
             "ndk;23.2.8568313" \
             "cmake;3.10.2.4988404"
+
+      - name: Verify Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          sdkmanager --list_installed
 
       - name: Export Android APK
         uses: firebelley/godot-export@v8.0.0
@@ -52,3 +61,4 @@ jobs:
         with:
           name: PrZ-Android-APK
           path: extracted/PrZ_Mobile_Starter/build/PrZ-Mobile.apk
+          if-no-files-found: error
